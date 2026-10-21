@@ -11,6 +11,8 @@
 | Touchpad click | left click (click and drag works) |
 | Touchpad click with two fingers | right click |
 | Touchpad, two fingers sliding | scroll |
+| Menu | nothing; use it to wake the remote when it's asleep |
+| TV, Play/Pause | nothing (also safe for waking) |
 
 Background, protocol notes and the phase plan are in [PLAN.md](PLAN.md).
 
@@ -60,7 +62,9 @@ trigger this, because PipeWire is up before the app starts.
 ## Operating
 
 - Logs: `journalctl -u siri-remote -f`
-- The remote sleeps when idle; any button press reconnects it (the first press after sleep may be slightly late).
+- The remote sleeps when idle; any button press reconnects it. Use Menu to wake it: it's unmapped, so
+  nothing happens if it was already awake. (A mapped button also wakes it, but that press may arrive late.)
+- Menu + Vol+ held ~5 s puts the remote in pairing mode.
 - Install / reinstall: `sudo deploy/install.sh` (udev rule, `uinput` group, hog override, systemd unit). The
   `main.conf` connection interval change is manual (see below). The virtual
   source config lives at `~/.config/pipewire/pipewire.conf.d/siri-remote-mic.conf` (copy of
