@@ -1,0 +1,14 @@
+# Siri Remote daemon settings. After editing: sudo systemctl restart siri-remote
+# Key names are evdev names (see README.md, "Changing keys").
+mac = "48:A9:1C:79:EB:D7"
+adapter = "hci0"
+ptt_key = "KEY_F2"        # held while Siri is held
+next_key = "KEY_RIGHT"    # Vol+
+prev_key = "KEY_LEFT"     # Vol-
+pipewire_source = "siri_remote_mic"
+
+# Touchpad (mouse). GNOME's mouse speed/acceleration settings also apply on top.
+pointer_speed = 0.5       # higher = faster pointer
+scroll_speed = 0.5        # higher = faster two-finger scrolling
+natural_scroll = false    # true: content follows fingers (laptop style); false: wheel style
+touch_deadzone = 30       # higher = steadier clicks, but more finger travel before the pointer starts moving

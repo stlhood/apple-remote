@@ -1,0 +1,20 @@
+[Unit]
+Description=Siri Remote push-to-talk and microphone
+After=bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+User=stlhood
+# /dev/uinput access (see 60-siri-remote-uinput.rules)
+SupplementaryGroups=uinput
+# HCI monitor socket: full-size audio notifications
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+# pw-cat / pw-link talk to the user's PipeWire session
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/usr/bin/python3 /home/stlhood/apple-remote/siriremote.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+__pycache__/
+# Raw captures hold voice recordings and btmon traces with pairing keys.
+captures/*
+!captures/touch2.log

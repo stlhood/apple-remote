@@ -1,0 +1,1 @@
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="uinput", MODE="0660"
