@@ -16,7 +16,7 @@
   - Deploy files in `deploy/` (`install.sh`, unit, udev rule, PipeWire conf → `~/.config/pipewire/pipewire.conf.d/siri-remote-mic.conf`).
   - Consumer: Television electron app in `~/television-internal` (hotkey matched on its own window only via `before-input-event`, so F2 works only when focused; mic chosen by label in its Settings).
 - **Phase 4 implemented:** Vol+/− → Right/Left, always on.
-- **Phase 3 implemented:** touchpad → separate uinput mouse "Siri Remote Touchpad" (1 finger = move, click = left, 2-finger click = right, 2-finger slide = hi-res scroll). Tunables in `config.toml`. Tested offline by replaying `captures/touch2.log` through `Touchpad`; awaiting live test.
+- **Phase 3 implemented:** touchpad → separate uinput mouse "Siri Remote Touchpad" (1 finger = move, click = left, 2-finger click = right, 2-finger slide = hi-res scroll). Tunables in `config.toml`. Tested offline by replaying `captures/touch2.log` through `Touchpad`, then live (2026-10-20). Click deadzone (`touch_deadzone`) added after live test; scrolling set to wheel-style.
 
 ## Findings (gen 1, this remote)
 - GATT handles match Yanndroid: wake = write `0xAF` to char `0x001c` (value `0x001d`); data = notify on char `0x0022` (value `0x0023`). Battery `0x0027` (`0x64`=100%), charge `0x002a` (`0xAF` discharging). Vendor service `8341f2b4-…` at `0x0032` unused so far.
