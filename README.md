@@ -13,7 +13,7 @@
 | Touchpad, two fingers sliding | scroll |
 | TV | **Alt+Tab** (switch to the previous application) |
 | Menu | nothing; use it to wake the remote when it's asleep |
-| Play/Pause | nothing (also safe for waking) |
+| Play/Pause | **F3**: the Television app's voice stop key (stops a voice request while the overlay shows Stop) |
 
 Background, protocol notes and the phase plan are in [PLAN.md](PLAN.md).
 
@@ -35,6 +35,8 @@ Background, protocol notes and the phase plan are in [PLAN.md](PLAN.md).
    - `next_key`: key for Vol+ (default `KEY_RIGHT`)
    - `prev_key`: key for Vol− (default `KEY_LEFT`)
    - `tv_key`: key for TV (default `["KEY_LEFTALT", "KEY_TAB"]`, i.e. Alt+Tab)
+   - `stop_key`: key for Play/Pause (default `KEY_F3`, the Television app's voice stop key, which is fixed
+     in the app)
 
    Any of these can be a list for a key combo: the keys go down in order when the button is pressed and up
    in reverse when it's released.

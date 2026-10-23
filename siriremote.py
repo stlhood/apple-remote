@@ -4,6 +4,7 @@
 - Siri button held  -> a configurable key held via uinput (push-to-talk).
 - Vol+ / Vol-       -> presentation next / previous keys (default Right / Left).
 - TV               -> Alt+Tab (switch to the previous application).
+- Play/Pause       -> F3 (the Television app's voice stop key).
 - Touchpad          -> mouse: one finger moves, click = left, two-finger click =
                        right, two-finger slide scrolls.
 - Mic audio         -> PipeWire virtual source "siri_remote_mic".
@@ -41,6 +42,7 @@ DEFAULTS = {
     "next_key": "KEY_RIGHT",
     "prev_key": "KEY_LEFT",
     "tv_key": ["KEY_LEFTALT", "KEY_TAB"],
+    "stop_key": "KEY_F3",
     "pipewire_source": "siri_remote_mic",
     "pointer_speed": 0.5,     # pointer counts per touchpad unit (pad is ~1700 units wide)
     "scroll_speed": 0.5,      # hi-res wheel units (120 = one notch) per touchpad unit
@@ -57,6 +59,7 @@ DATA_HANDLE = 0x0023
 BTN_TV = 0x01
 BTN_VOL_UP = 0x02
 BTN_VOL_DOWN = 0x04
+BTN_PLAY = 0x08
 BTN_SIRI = 0x10
 AUDIO_TAG = 0x10          # first byte of an audio notification
 AUDIO_IDLE = 0.3          # seconds without frames before the stream is closed
@@ -393,6 +396,7 @@ class Remote:
             BTN_VOL_UP: [codes[k] for k in cfg["next_key"]],
             BTN_VOL_DOWN: [codes[k] for k in cfg["prev_key"]],
             BTN_TV: [codes[k] for k in cfg["tv_key"]],
+            BTN_PLAY: [codes[k] for k in cfg["stop_key"]],
         }
         self.ui = evdev.UInput({evdev.ecodes.EV_KEY: list({k for ks in self.keys.values() for k in ks})},
                                name="Siri Remote")
@@ -510,7 +514,7 @@ def load_config(path):
     if path and os.path.exists(path):
         with open(path, "rb") as f:
             cfg.update(tomllib.load(f))
-    for name in ("ptt_key", "next_key", "prev_key", "tv_key"):
+    for name in ("ptt_key", "next_key", "prev_key", "tv_key", "stop_key"):
         if isinstance(cfg[name], str):
             cfg[name] = [cfg[name]]
         for key in cfg[name]:
@@ -524,8 +528,8 @@ async def main():
                         format="%(levelname)s %(message)s")
     default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
     cfg = load_config(sys.argv[1] if len(sys.argv) > 1 else default)
-    log.info("ptt_key=%s next_key=%s prev_key=%s tv_key=%s mac=%s source=%s",
-             *("+".join(cfg[k]) for k in ("ptt_key", "next_key", "prev_key", "tv_key")),
+    log.info("ptt_key=%s next_key=%s prev_key=%s tv_key=%s stop_key=%s mac=%s source=%s",
+             *("+".join(cfg[k]) for k in ("ptt_key", "next_key", "prev_key", "tv_key", "stop_key")),
              cfg["mac"], cfg["pipewire_source"])
     remote = Remote(cfg)
     try:

@@ -6,6 +6,7 @@ ptt_key = "KEY_F2"        # held while Siri is held
 next_key = "KEY_RIGHT"    # Vol+
 prev_key = "KEY_LEFT"     # Vol-
 tv_key = ["KEY_LEFTALT", "KEY_TAB"]  # TV: Alt+Tab, switch to the previous app (a list = a key combo)
+stop_key = "KEY_F3"       # Play/Pause: the Television app's voice stop key
 pipewire_source = "siri_remote_mic"
 
 # Touchpad (mouse). GNOME's mouse speed/acceleration settings also apply on top.
