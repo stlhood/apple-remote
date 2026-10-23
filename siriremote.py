@@ -3,6 +3,7 @@
 
 - Siri button held  -> a configurable key held via uinput (push-to-talk).
 - Vol+ / Vol-       -> presentation next / previous keys (default Right / Left).
+- TV               -> Alt+Tab (switch to the previous application).
 - Touchpad          -> mouse: one finger moves, click = left, two-finger click =
                        right, two-finger slide scrolls.
 - Mic audio         -> PipeWire virtual source "siri_remote_mic".
@@ -39,6 +40,7 @@ DEFAULTS = {
     "ptt_key": "KEY_F2",
     "next_key": "KEY_RIGHT",
     "prev_key": "KEY_LEFT",
+    "tv_key": ["KEY_LEFTALT", "KEY_TAB"],
     "pipewire_source": "siri_remote_mic",
     "pointer_speed": 0.5,     # pointer counts per touchpad unit (pad is ~1700 units wide)
     "scroll_speed": 0.5,      # hi-res wheel units (120 = one notch) per touchpad unit
@@ -52,6 +54,7 @@ WAKE_CHAR = "char001c"    # value handle 0x001d
 DATA_CHAR = "char0022"    # value handle 0x0023
 DATA_HANDLE = 0x0023
 
+BTN_TV = 0x01
 BTN_VOL_UP = 0x02
 BTN_VOL_DOWN = 0x04
 BTN_SIRI = 0x10
@@ -384,12 +387,14 @@ class Remote:
         self.index = int(cfg["adapter"].removeprefix("hci"))
         self.dev_path = f"/org/bluez/{cfg['adapter']}/dev_" + cfg["mac"].replace(":", "_")
         codes = evdev.ecodes.ecodes
+        # Each button holds a chord: keys pressed in order, released in reverse.
         self.keys = {
-            BTN_SIRI: codes[cfg["ptt_key"]],
-            BTN_VOL_UP: codes[cfg["next_key"]],
-            BTN_VOL_DOWN: codes[cfg["prev_key"]],
+            BTN_SIRI: [codes[k] for k in cfg["ptt_key"]],
+            BTN_VOL_UP: [codes[k] for k in cfg["next_key"]],
+            BTN_VOL_DOWN: [codes[k] for k in cfg["prev_key"]],
+            BTN_TV: [codes[k] for k in cfg["tv_key"]],
         }
-        self.ui = evdev.UInput({evdev.ecodes.EV_KEY: list(set(self.keys.values()))},
+        self.ui = evdev.UInput({evdev.ecodes.EV_KEY: list({k for ks in self.keys.values() for k in ks})},
                                name="Siri Remote")
         # The remote only sends audio while Siri is held, so audio stopping is a
         # backstop for a lost release packet.
@@ -403,10 +408,11 @@ class Remote:
         if down == bool(self.held & button):
             return
         self.held ^= button
-        key = self.keys[button]
-        self.ui.write(evdev.ecodes.EV_KEY, key, 1 if down else 0)
-        self.ui.syn()
-        log.info("%s %s", evdev.ecodes.KEY[key], "down" if down else "up")
+        keys = self.keys[button]
+        for key in keys if down else reversed(keys):
+            self.ui.write(evdev.ecodes.EV_KEY, key, 1 if down else 0)
+            self.ui.syn()
+        log.info("%s %s", "+".join(evdev.ecodes.KEY[k] for k in keys), "down" if down else "up")
 
     def release_all(self):
         for button in self.keys:
@@ -504,9 +510,12 @@ def load_config(path):
     if path and os.path.exists(path):
         with open(path, "rb") as f:
             cfg.update(tomllib.load(f))
-    for name in ("ptt_key", "next_key", "prev_key"):
-        if cfg[name] not in evdev.ecodes.ecodes:
-            raise SystemExit(f"unknown {name} {cfg[name]!r} (use an evdev name like KEY_F2)")
+    for name in ("ptt_key", "next_key", "prev_key", "tv_key"):
+        if isinstance(cfg[name], str):
+            cfg[name] = [cfg[name]]
+        for key in cfg[name]:
+            if key not in evdev.ecodes.ecodes:
+                raise SystemExit(f"unknown {name} {key!r} (use an evdev name like KEY_F2)")
     return cfg
 
 
@@ -515,8 +524,9 @@ async def main():
                         format="%(levelname)s %(message)s")
     default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
     cfg = load_config(sys.argv[1] if len(sys.argv) > 1 else default)
-    log.info("ptt_key=%s next_key=%s prev_key=%s mac=%s source=%s", cfg["ptt_key"],
-             cfg["next_key"], cfg["prev_key"], cfg["mac"], cfg["pipewire_source"])
+    log.info("ptt_key=%s next_key=%s prev_key=%s tv_key=%s mac=%s source=%s",
+             *("+".join(cfg[k]) for k in ("ptt_key", "next_key", "prev_key", "tv_key")),
+             cfg["mac"], cfg["pipewire_source"])
     remote = Remote(cfg)
     try:
         await asyncio.gather(remote.run_monitor(), remote.run_bluez())

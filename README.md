@@ -11,8 +11,9 @@
 | Touchpad click | left click (click and drag works) |
 | Touchpad click with two fingers | right click |
 | Touchpad, two fingers sliding | scroll |
+| TV | **Alt+Tab** (switch to the previous application) |
 | Menu | nothing; use it to wake the remote when it's asleep |
-| TV, Play/Pause | nothing (also safe for waking) |
+| Play/Pause | nothing (also safe for waking) |
 
 Background, protocol notes and the phase plan are in [PLAN.md](PLAN.md).
 
@@ -33,6 +34,10 @@ Background, protocol notes and the phase plan are in [PLAN.md](PLAN.md).
    - `ptt_key`: key held while Siri is held (default `KEY_F2`)
    - `next_key`: key for Vol+ (default `KEY_RIGHT`)
    - `prev_key`: key for Vol− (default `KEY_LEFT`)
+   - `tv_key`: key for TV (default `["KEY_LEFTALT", "KEY_TAB"]`, i.e. Alt+Tab)
+
+   Any of these can be a list for a key combo: the keys go down in order when the button is pressed and up
+   in reverse when it's released.
 
    Names are Linux evdev key names, e.g. `KEY_F3`, `KEY_RIGHTALT`, `KEY_PAGEDOWN`. The full list is in
    `/usr/include/linux/input-event-codes.h`, or run
